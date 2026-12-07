@@ -420,12 +420,6 @@ st.sidebar.caption(f"{len(df):,} baris total · {int(df['_ada_proyek'].sum()):,}
 st.sidebar.divider()
 st.sidebar.markdown("### 🔍 Filter")
 
-if "instansi" in df.columns:
-    daftar_instansi = sorted([i for i in df["instansi"].unique() if i])
-    pilih_instansi = st.sidebar.multiselect("Instansi LPSE", daftar_instansi, default=[])
-else:
-    pilih_instansi = []
-
 daftar_kecamatan_ada = sorted([k for k in df["kecamatan"].unique() if k])
 pilih_kecamatan = st.sidebar.multiselect(
     "Kecamatan Perusahaan", daftar_kecamatan_ada, default=[],
@@ -490,8 +484,6 @@ hanya_pemenang = st.sidebar.checkbox("Hanya tampilkan yang pernah menang tender"
 
 df_filtered = df.copy()
 
-if pilih_instansi:
-    df_filtered = df_filtered[df_filtered["instansi"].isin(pilih_instansi)]
 if pilih_kecamatan:
     df_filtered = df_filtered[df_filtered["kecamatan"].isin(pilih_kecamatan)]
 if pilih_tahun:
@@ -534,7 +526,9 @@ tab_ringkasan, tab_grafik, tab_tabel, tab_detail = st.tabs(
 
 with tab_ringkasan:
     kolom1, kolom2, kolom3, kolom4 = st.columns(4)
-    kolom1.metric("Total baris (sesuai filter)", f"{len(df_filtered):,}")
+    # jumlah proyek = jumlah paket yang berbeda (kode paket unik), bukan jumlah baris
+    kolom1.metric("Jumlah proyek", f"{df_pemenang['kode_paket'].nunique():,}"
+                  if "kode_paket" in df_pemenang.columns else "-")
     kolom2.metric("Perusahaan unik", f"{df_filtered.loc[df_filtered['_nama_key'] != '', '_nama_key'].nunique():,}"
                   if "_nama_key" in df_filtered.columns else "-")
     kolom3.metric("Baris pemenang tender", f"{len(df_pemenang):,}")
